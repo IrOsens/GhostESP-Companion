@@ -1,5 +1,15 @@
 # GhostESP: Companion Changelog
 
+## Unreleased - Evil Twin and custom BLE spam name
+
+### WiFi
+
+- Added an **Evil Twin** launcher to the AP detail screen: clones the selected AP into a rogue AP with a captive portal, with optional deauth of the real AP (to push clients onto the clone) and optional BSSID cloning. Maps to the firmware `eviltwin [-d] [-b]` command.
+
+### BLE
+
+- Added an optional **custom advertised name** field to the BLE spam attack, forwarded to the firmware as `blespam -name "<text>"` (capped at 20 characters).
+
 ## v0.5.0 - Firmware compatibility and BLE protocol overhaul
 
 ### BLE bridge transport

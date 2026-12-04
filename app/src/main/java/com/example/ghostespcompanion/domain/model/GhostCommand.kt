@@ -314,10 +314,38 @@ sealed class GhostCommand {
         override val commandString: String = "evilportal -c ${command.value}"
         override val timeoutMs: Long = 5000
     }
-    
+
     enum class PortalCommand(val value: String) {
         SET_HTML("sethtmlstr"),
         CLEAR("clear")
+    }
+
+    /**
+     * Start an evil twin against the currently selected AP (requires a prior
+     * scanap + select). Clones the target SSID/channel into a rogue AP with a
+     * captive portal; optionally deauths the real AP and/or clones its BSSID.
+     *
+     * firmware: eviltwin [-d] [-b] [-p <path>]
+     */
+    data class StartEvilTwin(
+        val withDeauth: Boolean = false,
+        val cloneBssid: Boolean = false,
+        val portalPath: String? = null
+    ) : GhostCommand() {
+        override val requiresStopFirst: Boolean = true
+        override val commandString: String = buildString {
+            append("eviltwin")
+            if (withDeauth) append(" -d")
+            if (cloneBssid) append(" -b")
+            if (!portalPath.isNullOrBlank()) append(" -p $portalPath")
+        }
+        override val timeoutMs: Long = 10000
+    }
+
+    /** Stop the evil twin */
+    data object StopEvilTwin : GhostCommand() {
+        override val commandString: String = "eviltwin -s"
+        override val timeoutMs: Long = 5000
     }
     
     // ==================== BLE Commands ====================
@@ -371,10 +399,21 @@ sealed class GhostCommand {
         override val timeoutMs: Long = 5000
     }
     
-    /** Start BLE spam - firmware: -apple, -ms, -samsung, -google, -random, -s (stop) */
-    data class BleSpam(val mode: BleSpamMode? = null) : GhostCommand() {
+    /**
+     * Start BLE spam - firmware: -apple, -ms, -samsung, -google, -random, -s (stop).
+     *
+     * [customName] is an optional advertised name forwarded to the firmware as
+     * `-name "<text>"`. The firmware caps it at BLE_SPAM_NAME_MAX (20) chars and
+     * ignores it for the STOP mode. Quotes are stripped so the token stays intact
+     * for the firmware command tokenizer.
+     */
+    data class BleSpam(
+        val mode: BleSpamMode? = null,
+        val customName: String? = null
+    ) : GhostCommand() {
         override val requiresStopFirst: Boolean get() = mode != BleSpamMode.STOP
-        override val commandString: String = when (mode) {
+
+        private val modeFlag: String = when (mode) {
             null -> "blespam"
             BleSpamMode.APPLE -> "blespam -apple"
             BleSpamMode.MICROSOFT -> "blespam -ms"
@@ -383,7 +422,21 @@ sealed class GhostCommand {
             BleSpamMode.RANDOM -> "blespam -random"
             BleSpamMode.STOP -> "blespam -s"
         }
+
+        override val commandString: String = run {
+            val name = customName?.replace("\"", "")?.trim()?.take(BLE_SPAM_NAME_MAX)
+            if (mode != BleSpamMode.STOP && !name.isNullOrEmpty()) {
+                "$modeFlag -name \"$name\""
+            } else {
+                modeFlag
+            }
+        }
         override val timeoutMs: Long = if (mode == BleSpamMode.STOP) 5000 else Long.MAX_VALUE
+
+        companion object {
+            /** Mirrors BLE_SPAM_NAME_MAX in firmware (ble_spam.h). */
+            const val BLE_SPAM_NAME_MAX = 20
+        }
     }
     
     enum class BleSpamMode {

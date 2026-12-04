@@ -718,6 +718,13 @@
     <string name="label_ble_spam_attack">BLE Spam Attack</string>
     <string name="action_stop_spam_attack">Stop Spam Attack</string>
     <string name="action_start_spam_attack">Start Spam Attack</string>
+    <string name="action_start_evil_twin">Start Evil Twin</string>
+    <string name="action_stop_evil_twin">Stop Evil Twin</string>
+    <string name="label_evil_twin_deauth">Deauth real AP (push clients to clone)</string>
+    <string name="label_evil_twin_clone_bssid">Clone BSSID (optional)</string>
+    <string name="label_ble_spam_custom_name">Custom name (optional)</string>
+    <string name="hint_ble_spam_custom_name">e.g. My AirPods</string>
+    <string name="hint_ble_spam_custom_name_counter">%1$d/%2$d chars</string>
     <string name="msg_found_devices_count">Found %1$d devices</string>
     <string name="label_unknown">Unknown</string>
     <string name="label_flipper_zero">Flipper Zero</string>

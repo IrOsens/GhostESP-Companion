@@ -563,6 +563,13 @@
     <string name="label_ble_spam_attack">BLE Spam атака</string>
     <string name="action_stop_spam_attack">Остановить Spam атаку</string>
     <string name="action_start_spam_attack">Начать Spam атаку</string>
+    <string name="action_start_evil_twin">Запустить Evil Twin</string>
+    <string name="action_stop_evil_twin">Остановить Evil Twin</string>
+    <string name="label_evil_twin_deauth">Деаутентификация реальной точки (перегнать клиентов)</string>
+    <string name="label_evil_twin_clone_bssid">Клонировать BSSID (необязательно)</string>
+    <string name="label_ble_spam_custom_name">Своё имя (необязательно)</string>
+    <string name="hint_ble_spam_custom_name">напр. My AirPods</string>
+    <string name="hint_ble_spam_custom_name_counter">%1$d/%2$d симв.</string>
     <string name="msg_found_devices_count">Найдено устройств: %1$d</string>
     <string name="label_unknown">Неизвестно</string>
     <string name="label_flipper_zero">Flipper Zero</string>

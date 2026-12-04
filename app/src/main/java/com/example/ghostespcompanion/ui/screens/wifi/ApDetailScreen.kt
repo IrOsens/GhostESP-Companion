@@ -3,6 +3,7 @@ package com.example.ghostespcompanion.ui.screens.wifi
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -11,6 +12,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -45,6 +47,9 @@ fun ApDetailScreen(
     var showConnectDialog by remember { mutableStateOf(false) }
     var password by remember { mutableStateOf("") }
     var selectedStationIndexes by remember { mutableStateOf<Set<Int>>(emptySet()) }
+    var evilTwinDeauth by rememberSaveable { mutableStateOf(true) }
+    var evilTwinCloneBssid by rememberSaveable { mutableStateOf(false) }
+    var evilTwinRunning by remember { mutableStateOf(false) }
     
     val connectionState by viewModel.connectionState.collectAsState()
     val accessPoints by viewModel.accessPoints.collectAsState()
@@ -251,7 +256,79 @@ fun ApDetailScreen(
                         )
                     }
                 )
-                
+
+                // Evil Twin: clone this AP into a rogue AP + captive portal,
+                // optionally deauthing the real AP so clients roam onto the clone.
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 4.dp)
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable(enabled = isConnected && !evilTwinRunning) {
+                                evilTwinDeauth = !evilTwinDeauth
+                            },
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Checkbox(
+                            checked = evilTwinDeauth,
+                            onCheckedChange = { evilTwinDeauth = it },
+                            enabled = isConnected && !evilTwinRunning
+                        )
+                        Text(
+                            text = stringResource(R.string.label_evil_twin_deauth),
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    }
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable(enabled = isConnected && !evilTwinRunning) {
+                                evilTwinCloneBssid = !evilTwinCloneBssid
+                            },
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Checkbox(
+                            checked = evilTwinCloneBssid,
+                            onCheckedChange = { evilTwinCloneBssid = it },
+                            enabled = isConnected && !evilTwinRunning
+                        )
+                        Text(
+                            text = stringResource(R.string.label_evil_twin_clone_bssid),
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    }
+                    BrutalistButton(
+                        text = if (evilTwinRunning) {
+                            stringResource(R.string.action_stop_evil_twin)
+                        } else {
+                            stringResource(R.string.action_start_evil_twin)
+                        },
+                        onClick = {
+                            if (!isConnected) return@BrutalistButton
+                            if (evilTwinRunning) {
+                                viewModel.stopEvilTwin()
+                                evilTwinRunning = false
+                            } else {
+                                viewModel.selectAp(apIndex.toString())
+                                viewModel.startEvilTwin(
+                                    withDeauth = evilTwinDeauth,
+                                    cloneBssid = evilTwinCloneBssid
+                                )
+                                evilTwinRunning = true
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        containerColor = errorColor(),
+                        enabled = isConnected,
+                        leadingIcon = {
+                            Icon(Icons.Default.Wifi, contentDescription = null)
+                        }
+                    )
+                }
+
                 // Connect Button
                 if (isCurrentConnection) {
                     // Show connected status
