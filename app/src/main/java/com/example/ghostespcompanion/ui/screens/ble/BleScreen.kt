@@ -72,6 +72,7 @@ fun BleScreen(
     var isSpamming by remember { mutableStateOf(false) }
     var selectedScanUiMode by remember { mutableStateOf(BleScanUiMode.FLIPPER) }
     var selectedSpamMode by remember { mutableStateOf(GhostCommand.BleSpamMode.APPLE) }
+    var spamCustomName by rememberSaveable { mutableStateOf("") }
     var showScanModeMenu by remember { mutableStateOf(false) }
     var showSpamModeMenu by remember { mutableStateOf(false) }
     var showDeviceDialog by remember { mutableStateOf(false) }
@@ -531,7 +532,10 @@ fun BleScreen(
                                 startEnabled = isConnected && bleUsable,
                                 icon = Icons.Default.Warning,
                                 onStart = {
-                                    viewModel.startBleSpam(selectedSpamMode)
+                                    viewModel.startBleSpam(
+                                        selectedSpamMode,
+                                        spamCustomName.trim().ifEmpty { null }
+                                    )
                                     isSpamming = true
                                 },
                                 onStop = {
@@ -575,6 +579,30 @@ fun BleScreen(
                                             }
                                         }
                                     }
+
+                                    Spacer(modifier = Modifier.height(8.dp))
+
+                                    OutlinedTextField(
+                                        value = spamCustomName,
+                                        onValueChange = {
+                                            spamCustomName =
+                                                it.take(GhostCommand.BleSpam.BLE_SPAM_NAME_MAX)
+                                        },
+                                        modifier = Modifier.fillMaxWidth(),
+                                        enabled = isConnected && bleUsable && !isSpamming,
+                                        singleLine = true,
+                                        label = { Text(stringResource(R.string.label_ble_spam_custom_name)) },
+                                        placeholder = { Text(stringResource(R.string.hint_ble_spam_custom_name)) },
+                                        supportingText = {
+                                            Text(
+                                                stringResource(
+                                                    R.string.hint_ble_spam_custom_name_counter,
+                                                    spamCustomName.length,
+                                                    GhostCommand.BleSpam.BLE_SPAM_NAME_MAX
+                                                )
+                                            )
+                                        }
+                                    )
                                 }
                             )
                         }

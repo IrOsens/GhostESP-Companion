@@ -842,10 +842,13 @@ class MainViewModel @Inject constructor(
         viewModelScope.launch(Dispatchers.IO) { ghostRepository.stopBleScan() }
     }
 
-    fun startBleSpam(mode: GhostCommand.BleSpamMode? = null) {
+    fun startBleSpam(
+        mode: GhostCommand.BleSpamMode? = null,
+        customName: String? = null
+    ) {
         viewModelScope.launch(Dispatchers.IO) {
             runInBackground(BackgroundOperationService.OP_BLE_SPAM, "BLE spam")
-            ghostRepository.startBleSpam(mode)
+            ghostRepository.startBleSpam(mode, customName)
         }
     }
 
@@ -1347,6 +1350,24 @@ class MainViewModel @Inject constructor(
     fun stopPortal() {
         viewModelScope.launch(Dispatchers.IO) {
             ghostRepository.stopPortal()
+            stopBackgroundOperation(BackgroundOperationService.OP_PORTAL)
+        }
+    }
+
+    fun startEvilTwin(
+        withDeauth: Boolean = false,
+        cloneBssid: Boolean = false,
+        portalPath: String? = null
+    ) {
+        viewModelScope.launch(Dispatchers.IO) {
+            runInBackground(BackgroundOperationService.OP_PORTAL, "Evil twin")
+            ghostRepository.startEvilTwin(withDeauth, cloneBssid, portalPath)
+        }
+    }
+
+    fun stopEvilTwin() {
+        viewModelScope.launch(Dispatchers.IO) {
+            ghostRepository.stopEvilTwin()
             stopBackgroundOperation(BackgroundOperationService.OP_PORTAL)
         }
     }

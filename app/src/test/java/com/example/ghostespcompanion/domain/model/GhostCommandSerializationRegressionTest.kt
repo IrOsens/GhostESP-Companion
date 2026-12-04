@@ -125,7 +125,14 @@ class GhostCommandSerializationRegressionTest {
             GhostCommand.ListPortals to "listportals",
             GhostCommand.EvilPortal(GhostCommand.PortalCommand.SET_HTML) to
                 "evilportal -c sethtmlstr",
-            GhostCommand.EvilPortal(GhostCommand.PortalCommand.CLEAR) to "evilportal -c clear"
+            GhostCommand.EvilPortal(GhostCommand.PortalCommand.CLEAR) to "evilportal -c clear",
+            GhostCommand.StartEvilTwin() to "eviltwin",
+            GhostCommand.StartEvilTwin(withDeauth = true) to "eviltwin -d",
+            GhostCommand.StartEvilTwin(withDeauth = true, cloneBssid = true) to "eviltwin -d -b",
+            GhostCommand.StartEvilTwin(cloneBssid = true) to "eviltwin -b",
+            GhostCommand.StartEvilTwin(withDeauth = true, portalPath = "/mnt/x.html") to
+                "eviltwin -d -p /mnt/x.html",
+            GhostCommand.StopEvilTwin to "eviltwin -s"
         )
         cases.forEach { (cmd, expected) ->
             assertEquals(expected, cmd.commandString)
@@ -164,6 +171,16 @@ class GhostCommandSerializationRegressionTest {
             GhostCommand.BleSpam(GhostCommand.BleSpamMode.GOOGLE) to "blespam -google",
             GhostCommand.BleSpam(GhostCommand.BleSpamMode.RANDOM) to "blespam -random",
             GhostCommand.BleSpam(GhostCommand.BleSpamMode.STOP) to "blespam -s",
+            GhostCommand.BleSpam(GhostCommand.BleSpamMode.APPLE, "My AirPods") to
+                "blespam -apple -name \"My AirPods\"",
+            GhostCommand.BleSpam(GhostCommand.BleSpamMode.RANDOM, "  ") to "blespam -random",
+            // Name is ignored for STOP so the stop command stays clean.
+            GhostCommand.BleSpam(GhostCommand.BleSpamMode.STOP, "ignored") to "blespam -s",
+            // Embedded quotes are stripped; length is capped at BLE_SPAM_NAME_MAX (20).
+            GhostCommand.BleSpam(GhostCommand.BleSpamMode.APPLE, "a\"b") to
+                "blespam -apple -name \"ab\"",
+            GhostCommand.BleSpam(GhostCommand.BleSpamMode.GOOGLE, "123456789012345678901234567890") to
+                "blespam -google -name \"12345678901234567890\"",
             GhostCommand.ListFlippers to "listflippers",
             GhostCommand.ListAirTags to "listairtags",
             GhostCommand.ListGatt to "listgatt",
@@ -476,8 +493,8 @@ class GhostCommandSerializationRegressionTest {
             GhostCommand.Timezone("UTC") to "timezone UTC",
             GhostCommand.SetTime("2024-01-01 00:00:00") to "settime 2024-01-01 00:00:00",
             GhostCommand.Time to "time",
-            GhostCommand.WebAuth(true) to "webauth on",
-            GhostCommand.WebAuth(false) to "webauth off",
+            GhostCommand.WebAuth(GhostCommand.WebAuthAction.ON) to "webauth on",
+            GhostCommand.WebAuth(GhostCommand.WebAuthAction.OFF) to "webauth off",
             GhostCommand.WebUiAp(GhostCommand.WebUiApAction.ON) to "webuiap on",
             GhostCommand.WebUiAp(GhostCommand.WebUiApAction.OFF) to "webuiap off",
             GhostCommand.WebUiAp(GhostCommand.WebUiApAction.TOGGLE) to "webuiap toggle",

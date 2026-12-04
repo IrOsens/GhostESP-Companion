@@ -939,8 +939,11 @@ suspend fun scanSsh(target: String?) {
     /**
      * Start BLE spam
      */
-    suspend fun startBleSpam(mode: GhostCommand.BleSpamMode? = null) {
-        sendCommand(GhostCommand.BleSpam(mode))
+    suspend fun startBleSpam(
+        mode: GhostCommand.BleSpamMode? = null,
+        customName: String? = null
+    ) {
+        sendCommand(GhostCommand.BleSpam(mode, customName))
     }
 
     /**
@@ -2258,6 +2261,26 @@ suspend fun scanSsh(target: String?) {
      */
     suspend fun stopPortal() {
         sendCommand(GhostCommand.StopPortal)
+    }
+
+    /**
+     * Start an evil twin against the currently selected AP. Requires a prior
+     * scanap + select so the firmware has a target.
+     */
+    suspend fun startEvilTwin(
+        withDeauth: Boolean = false,
+        cloneBssid: Boolean = false,
+        portalPath: String? = null
+    ) {
+        clearPortalCredentials()
+        sendCommand(GhostCommand.StartEvilTwin(withDeauth, cloneBssid, portalPath))
+    }
+
+    /**
+     * Stop the evil twin
+     */
+    suspend fun stopEvilTwin() {
+        sendCommand(GhostCommand.StopEvilTwin)
     }
 
     /**
